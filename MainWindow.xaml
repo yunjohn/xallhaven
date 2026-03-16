@@ -1,0 +1,427 @@
+<Window x:Class="Wallhaven.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:Wallhaven.Desktop.ViewModels"
+        xmlns:conv="clr-namespace:Wallhaven.Desktop.Converters"
+        mc:Ignorable="d"
+        Title="Wallhaven Desktop"
+        Width="1520"
+        Height="960"
+        MinWidth="1240"
+        MinHeight="780"
+        WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <conv:UriToImageSourceConverter x:Key="UriToImageSourceConverter" />
+    <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+  </Window.Resources>
+
+  <Grid Margin="24">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="18" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="24">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="3.3*" />
+          <ColumnDefinition Width="1.7*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel>
+          <TextBlock FontSize="30" FontWeight="SemiBold" Text="Wallhaven Desktop" />
+          <TextBlock Margin="0,8,0,18"
+                     Foreground="{StaticResource TextSecondaryBrush}"
+                     FontSize="14"
+                     Text="第二轮可用版：支持筛选、分页、本地收藏夹与最近使用历史，适合持续作为 Windows 壁纸程序使用。" />
+
+          <WrapPanel>
+            <TextBox Width="300"
+                     Margin="0,0,12,12"
+                     Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBox Width="180"
+                     Margin="0,0,12,12"
+                     ToolTip="包含标签，多个标签用逗号分隔"
+                     Text="{Binding IncludeTags, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBox Width="180"
+                     Margin="0,0,12,12"
+                     ToolTip="排除标签，多个标签用逗号分隔"
+                     Text="{Binding ExcludeTags, UpdateSourceTrigger=PropertyChanged}" />
+            <ComboBox Width="132"
+                      Margin="0,0,12,12"
+                      ItemsSource="{Binding CategoryOptions}"
+                      SelectedItem="{Binding SelectedCategory}" />
+            <ComboBox Width="132"
+                      Margin="0,0,12,12"
+                      ItemsSource="{Binding PurityOptions}"
+                      SelectedItem="{Binding SelectedPurity}" />
+            <ComboBox Width="150"
+                      Margin="0,0,12,12"
+                      ItemsSource="{Binding SortingOptions}"
+                      SelectedItem="{Binding SelectedSorting}" />
+            <ComboBox Width="138"
+                      Margin="0,0,12,12"
+                      ItemsSource="{Binding ResolutionOptions}"
+                      SelectedItem="{Binding SelectedAtLeastResolution}" />
+            <ComboBox Width="120"
+                      Margin="0,0,12,12"
+                      ItemsSource="{Binding ColorOptions}"
+                      SelectedItem="{Binding SelectedColor}" />
+            <Button Style="{StaticResource PrimaryButtonStyle}"
+                    Margin="0,0,12,12"
+                    Command="{Binding SearchCommand}"
+                    Content="搜索壁纸" />
+            <Button Style="{StaticResource GhostButtonStyle}"
+                    Margin="0,0,12,12"
+                    Command="{Binding PreviousPageCommand}"
+                    Content="上一页" />
+            <Border Margin="0,0,12,12"
+                    Padding="14,10"
+                    Background="#11FFFFFF"
+                    BorderBrush="{StaticResource StrokeBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12">
+              <TextBlock Text="{Binding PageSummary}" />
+            </Border>
+            <Button Style="{StaticResource GhostButtonStyle}"
+                    Margin="0,0,12,12"
+                    Command="{Binding NextPageCommand}"
+                    Content="下一页" />
+          </WrapPanel>
+
+          <WrapPanel Margin="0,2,0,0">
+            <Button Style="{StaticResource GhostButtonStyle}"
+                    Command="{Binding ApplyWallpaperCommand}"
+                    Content="设为壁纸" />
+            <Button Style="{StaticResource GhostButtonStyle}"
+                    Command="{Binding DownloadCommand}"
+                    Content="下载原图" />
+            <Button Style="{StaticResource GhostButtonStyle}"
+                    Command="{Binding ToggleFavoriteCommand}"
+                    Content="{Binding FavoriteButtonText}" />
+          </WrapPanel>
+
+          <TextBlock Margin="0,16,0,0"
+                     Foreground="{StaticResource TextSecondaryBrush}"
+                     Text="{Binding StatusMessage}" />
+          <TextBlock Margin="0,8,0,0"
+                     Foreground="{StaticResource TextSecondaryBrush}"
+                     Text="标签输入示例：`city,night`；颜色使用预设值；最低分辨率会过滤掉较小图片。" />
+        </StackPanel>
+
+        <Border Grid.Column="1"
+                Margin="24,0,0,0"
+                Background="#10FFFFFF"
+                BorderBrush="{StaticResource StrokeBrush}"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="18">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="10" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="10" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="18" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="18" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="18" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock FontSize="18" FontWeight="SemiBold" Text="账号接入" />
+            <TextBox Grid.Row="2"
+                     Text="{Binding ApiKey, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="在 Wallhaven 账户设置里生成 API Key 后填入。" />
+            <StackPanel Grid.Row="4" Orientation="Horizontal">
+              <Button Style="{StaticResource PrimaryButtonStyle}"
+                      Command="{Binding SaveApiKeyCommand}"
+                      Content="保存 API Key" />
+              <Button Style="{StaticResource GhostButtonStyle}"
+                      Command="{Binding ValidateApiKeyCommand}"
+                      Content="验证授权" />
+            </StackPanel>
+            <StackPanel Grid.Row="6">
+              <WrapPanel>
+                <ComboBox Width="130"
+                          Margin="0,0,8,8"
+                          ItemsSource="{Binding MultiMonitorModeOptions}"
+                          SelectedItem="{Binding SelectedMultiMonitorMode}" />
+                <ComboBox Width="132"
+                          Margin="0,0,8,8"
+                          ItemsSource="{Binding Monitors}"
+                          SelectedItem="{Binding SelectedMonitor}"
+                          DisplayMemberPath="Name" />
+                <ComboBox Width="120"
+                          Margin="0,0,8,8"
+                          ItemsSource="{Binding RotationSourceOptions}"
+                          SelectedItem="{Binding SelectedRotationSource}" />
+                <ComboBox Width="110"
+                          Margin="0,0,8,8"
+                          ItemsSource="{Binding AutoRotateMinuteOptions}"
+                          SelectedItem="{Binding SelectedAutoRotateMinutes}" />
+                <Button Style="{StaticResource GhostButtonStyle}"
+                        Margin="0,0,8,8"
+                        Command="{Binding ToggleAutoRotateCommand}"
+                        Content="切换轮换" />
+                <Button Style="{StaticResource GhostButtonStyle}"
+                        Margin="0,0,8,8"
+                        Command="{Binding TogglePauseRotationCommand}"
+                        Content="{Binding PauseRotationButtonText}" />
+                <Button Style="{StaticResource GhostButtonStyle}"
+                        Margin="0,0,8,8"
+                        Command="{Binding RotateNowCommand}"
+                        Content="立即换一张" />
+                <Button Style="{StaticResource GhostButtonStyle}"
+                        Margin="0,0,8,8"
+                        Command="{Binding ToggleStartOnBootCommand}"
+                        Content="切换开机自启" />
+              </WrapPanel>
+              <TextBlock Foreground="{StaticResource TextSecondaryBrush}"
+                         Text="{Binding AutoRotateStatusText}" />
+              <TextBlock Margin="0,4,0,0"
+                         Foreground="{StaticResource TextSecondaryBrush}"
+                         Text="{Binding MultiMonitorModeDisplay}" />
+              <TextBlock Margin="0,4,0,0"
+                         Foreground="{StaticResource TextSecondaryBrush}"
+                         Text="{Binding RotationSourceDisplay}" />
+              <TextBlock Margin="0,4,0,0"
+                         Foreground="{StaticResource TextSecondaryBrush}"
+                         Text="{Binding StartOnBoot, StringFormat=开机自启：{0}}" />
+            </StackPanel>
+            <TextBlock Grid.Row="10"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Text="提示：`sketchy` / `nsfw` 结果通常需要账户权限或 API Key 配置。" />
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="2">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="2.2*" />
+        <ColumnDefinition Width="18" />
+        <ColumnDefinition Width="1.2*" />
+      </Grid.ColumnDefinitions>
+
+      <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="14">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="8,0,8,14">
+            <TextBlock DockPanel.Dock="Left"
+                       FontSize="18"
+                       FontWeight="SemiBold"
+                       Text="{Binding ResultSummary}" />
+            <TextBlock DockPanel.Dock="Right"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Text="{Binding TotalResults, StringFormat=总结果 {0}}" />
+          </DockPanel>
+
+          <ScrollViewer VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Disabled">
+            <ListBox ItemsSource="{Binding Wallpapers}"
+                     SelectedItem="{Binding SelectedWallpaper}"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                  <Setter Property="Margin" Value="8" />
+                  <Setter Property="Padding" Value="0" />
+                  <Setter Property="BorderThickness" Value="0" />
+                  <Setter Property="Background" Value="Transparent" />
+                  <Setter Property="Template">
+                    <Setter.Value>
+                      <ControlTemplate TargetType="ListBoxItem">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="16">
+                          <ContentPresenter />
+                        </Border>
+                      </ControlTemplate>
+                    </Setter.Value>
+                  </Setter>
+                  <Style.Triggers>
+                    <Trigger Property="IsSelected" Value="True">
+                      <Setter Property="Background" Value="#224DA3FF" />
+                    </Trigger>
+                  </Style.Triggers>
+                </Style>
+              </ListBox.ItemContainerStyle>
+              <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:WallpaperItemViewModel}">
+                  <Border Width="230"
+                          Background="{StaticResource SurfaceAltBrush}"
+                          BorderBrush="{StaticResource StrokeBrush}"
+                          BorderThickness="1"
+                          CornerRadius="16">
+                    <StackPanel>
+                      <Image Height="140"
+                             Stretch="UniformToFill"
+                             Source="{Binding ThumbnailUrl, Converter={StaticResource UriToImageSourceConverter}}" />
+                      <StackPanel Margin="12">
+                        <TextBlock FontWeight="SemiBold" Text="{Binding Id}" />
+                        <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding Resolution}" />
+                        <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding MetaLine}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="260" />
+            <RowDefinition Height="14" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="18" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+
+          <Border Background="#0CFFFFFF" CornerRadius="16" ClipToBounds="True">
+            <Grid>
+              <Image Stretch="UniformToFill"
+                     Source="{Binding SelectedWallpaper.PreviewUrl, Converter={StaticResource UriToImageSourceConverter}}" />
+              <Border Background="#66000000"
+                      Padding="10"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Top"
+                      Margin="12"
+                      CornerRadius="12">
+                <TextBlock Text="{Binding SelectedWallpaper.Id}" />
+              </Border>
+            </Grid>
+          </Border>
+
+          <StackPanel Grid.Row="2"
+                      Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibilityConverter}}">
+            <TextBlock FontSize="22"
+                       FontWeight="SemiBold"
+                       Text="{Binding SelectedWallpaper.Id}" />
+            <TextBlock Margin="0,8,0,0"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Text="{Binding SelectedWallpaper.DetailLine}" />
+            <TextBlock Margin="0,12,0,0"
+                       TextWrapping="Wrap"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Text="{Binding SelectedWallpaper.SourceDisplay}" />
+
+            <WrapPanel Margin="0,18,0,0">
+              <Button Style="{StaticResource PrimaryButtonStyle}"
+                      Command="{Binding ApplyWallpaperCommand}"
+                      Content="一键设为当前壁纸" />
+              <Button Style="{StaticResource GhostButtonStyle}"
+                      Command="{Binding OpenInBrowserCommand}"
+                      Content="打开 Wallhaven 页面" />
+            </WrapPanel>
+          </StackPanel>
+
+          <Grid Grid.Row="4">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="*" />
+              <RowDefinition Height="14" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Background="#10FFFFFF"
+                    BorderBrush="{StaticResource StrokeBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="14">
+              <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                  <TextBlock DockPanel.Dock="Left" FontSize="16" FontWeight="SemiBold" Text="收藏夹" />
+                  <Button DockPanel.Dock="Right"
+                          Style="{StaticResource GhostButtonStyle}"
+                          Margin="8,0,0,0"
+                          Command="{Binding OpenFavoriteCommand}"
+                          Content="打开选中" />
+                </DockPanel>
+                <ListBox ItemsSource="{Binding Favorites}"
+                         SelectedItem="{Binding SelectedFavorite}"
+                         Background="Transparent"
+                         BorderThickness="0">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:SavedWallpaperViewModel}">
+                      <Border Margin="0,0,0,8"
+                              Padding="10"
+                              Background="#0DFFFFFF"
+                              CornerRadius="12">
+                        <DockPanel>
+                          <Image Width="68"
+                                 Height="44"
+                                 Stretch="UniformToFill"
+                                 Margin="0,0,10,0"
+                                 Source="{Binding ThumbnailUrl, Converter={StaticResource UriToImageSourceConverter}}" />
+                          <StackPanel>
+                            <TextBlock FontWeight="SemiBold" Text="{Binding Id}" />
+                            <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding MetaLine}" />
+                          </StackPanel>
+                        </DockPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </DockPanel>
+            </Border>
+
+            <Border Grid.Row="2"
+                    Background="#10FFFFFF"
+                    BorderBrush="{StaticResource StrokeBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="14">
+              <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                  <TextBlock DockPanel.Dock="Left" FontSize="16" FontWeight="SemiBold" Text="最近使用" />
+                  <Button DockPanel.Dock="Right"
+                          Style="{StaticResource GhostButtonStyle}"
+                          Margin="8,0,0,0"
+                          Command="{Binding OpenHistoryCommand}"
+                          Content="打开选中" />
+                </DockPanel>
+                <ListBox ItemsSource="{Binding History}"
+                         SelectedItem="{Binding SelectedHistory}"
+                         Background="Transparent"
+                         BorderThickness="0">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:SavedWallpaperViewModel}">
+                      <Border Margin="0,0,0,8"
+                              Padding="10"
+                              Background="#0DFFFFFF"
+                              CornerRadius="12">
+                        <DockPanel>
+                          <Image Width="68"
+                                 Height="44"
+                                 Stretch="UniformToFill"
+                                 Margin="0,0,10,0"
+                                 Source="{Binding ThumbnailUrl, Converter={StaticResource UriToImageSourceConverter}}" />
+                          <StackPanel>
+                            <TextBlock FontWeight="SemiBold" Text="{Binding Id}" />
+                            <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding Resolution}" />
+                          </StackPanel>
+                        </DockPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </DockPanel>
+            </Border>
+          </Grid>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>
